@@ -49,6 +49,7 @@ class RecorderWavePainter extends CustomPainter {
     required this.labels,
     required this.isRtl,
     required this.maxDuration,
+    this.clipRRect,
   }) : _wavePaint = Paint()
          ..color = waveColor
          ..strokeWidth = waveThickness
@@ -98,6 +99,7 @@ class RecorderWavePainter extends CustomPainter {
   final Duration currentlyRecordedDuration;
   final List<Label> labels;
   final bool isRtl;
+  final RRect? clipRRect;
 
   /// When non-null (LTR only), the waveform is bounded to this duration and
   /// fills `currentlyRecordedDuration / maxDuration` of the width instead of
@@ -161,6 +163,10 @@ class RecorderWavePainter extends CustomPainter {
       } else {
         _setScrolledDuration(size);
       }
+    }
+
+    if (clipRRect != null) {
+      canvas.clipRRect(clipRRect!);
     }
   }
 
