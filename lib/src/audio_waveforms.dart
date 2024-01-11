@@ -172,6 +172,7 @@ class _AudioWaveformsState extends State<AudioWaveforms> {
                 currentlyRecordedDuration: currentlyRecordedDuration,
                 isRtl: _isRtl,
                 maxDuration: _waveStyle.maxDuration,
+                clipRRect: _waveStyle.clipRRect,
               ),
             ),
           ),
