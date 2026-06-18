@@ -1,4 +1,4 @@
-## 3.0.0 (#unreleased)
+## 2.1.0 (#unreleased)
 
 - Feature [#468](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/468) - Add macOS support
 - **BREAKING:** Feature [#492](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/492) - Add Swift Package Manager support for iOS and macOS
@@ -7,6 +7,7 @@
   - Native class `SwiftAudioWaveformsPlugin` renamed to `AudioWaveformsPlugin`; the Objective-C shim was removed.
 - Chore [#529](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/529) - Drop the `package:flutter/material.dart` dependency
   - Default style colors are now plain `Color` (same values); compare with `toARGB32()`, not `== Colors.x`.
+- Fixed [#491](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/491), [#476](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/476) - Update totalSamples calculation to account for bytes per sample
 
 ## 2.0.2
 
