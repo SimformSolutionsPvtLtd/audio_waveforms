@@ -192,6 +192,9 @@ class PlayerController extends ChangeNotifier {
               ..clear()
               ..addAll(value);
             notifyListeners();
+          })
+          .catchError((Object error) {
+            debugPrint('Waveform extraction failed: $error');
           });
     }
     notifyListeners();
