@@ -52,5 +52,9 @@ class RecorderSettings {
     Constants.encoder: androidEncoderSettings.androidEncoder.toNativeFormat(),
     Constants.sampleRate: sampleRate,
     Constants.bitRate: bitRate,
+    Constants.audioSource: androidEncoderSettings.audioSource.toNativeValue(),
+    Constants.useNoiseSuppressor: androidEncoderSettings.useNoiseSuppressor,
+    Constants.useEchoCanceler: androidEncoderSettings.useEchoCanceler,
+    Constants.useAutoGainControl: androidEncoderSettings.useAutoGainControl,
   };
 }
