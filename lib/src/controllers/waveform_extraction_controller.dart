@@ -100,17 +100,41 @@ class WaveformExtractionController {
       actualNoOfSamples = noOfSamples ?? 100;
     }
 
-    // iOS/macOS pick the parser from the file extension, so correct a wrong
-    // one (issue #113) for the duration of the extraction.
-    return await withNormalizedAudioPath(
-      path,
-      (extractionPath) =>
-          AudioWaveformsInterface.instance.extractWaveformData(
-        key: _extractorKey,
-        path: extractionPath,
-        noOfSamples: actualNoOfSamples,
-      ),
-    );
+    // Waveform extraction on iOS/macOS uses AVAudioFile, which can only read
+    // local files. Remote URLs are downloaded to a temporary file first and
+    // cleaned up afterwards. Android's MediaExtractor handles network URIs
+    // directly, so the path is passed through unchanged there.
+    var effectivePath = path;
+    File? tempFile;
+    final uri = Uri.tryParse(path);
+    final isRemote =
+        uri != null && (uri.isScheme('http') || uri.isScheme('https'));
+    if (isIosOrMacOS && isRemote) {
+      effectivePath = await downloadAudioToTempFile(path);
+      tempFile = File(effectivePath);
+    }
+
+    try {
+      // iOS/macOS pick the parser from the file extension, so correct a wrong
+      // one (issue #113) for the duration of the extraction.
+      return await withNormalizedAudioPath(
+        effectivePath,
+        (extractionPath) =>
+            AudioWaveformsInterface.instance.extractWaveformData(
+          key: _extractorKey,
+          path: extractionPath,
+          noOfSamples: actualNoOfSamples,
+        ),
+      );
+    } finally {
+      if (tempFile != null && tempFile.existsSync()) {
+        try {
+          await tempFile.delete();
+        } catch (_) {
+          // Best-effort cleanup; ignore failures.
+        }
+      }
+    }
   }
 
   /// Stops current waveform extraction, if any.
