@@ -16,6 +16,7 @@
 - Fixed [#482](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/482) ([#497](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/497)) - Fix AudioRecord read errors (-38) after stop on Android, avoid a hang/leak when stopping before the encoder produced output (the empty file is deleted and `stop()` returns an error), and always queue end-of-stream on stop so `stop()` can't hang
 - Fixed [#432](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/432) ([#498](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/498)) - iOS kAudioFileInvalidFileError: finalize recording before returning path, handle re-entrant `stop()`, keep local file names with spaces/`#`/`?`/`%` working by only converting `file://` paths in `PlayerController`, and parse `file://` paths on macOS
 - Fixed [#113](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/113) ([#500](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/500)) - Play and extract waveforms from audio files with mislabeled extensions on iOS/macOS, including ID3-tagged ADTS AAC
+- Fixed [#429](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/429) - Enable constant bitrate seeking so raw ADTS AAC files are seekable on Android
 
 ## 2.0.2
 
