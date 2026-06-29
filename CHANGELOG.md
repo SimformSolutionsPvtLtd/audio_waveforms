@@ -18,6 +18,7 @@
 - Fixed [#113](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/113) ([#500](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/500)) - Play and extract waveforms from audio files with mislabeled extensions on iOS/macOS, including ID3-tagged ADTS AAC
 - Fixed [#429](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/429) ([#501](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/501)) - Enable constant bitrate seeking so raw ADTS AAC files are seekable on Android. Seeks in VBR files without a seek table are approximate
 - Feature [#54](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/54) ([#502](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/502)) - Support waveform extraction from remote URLs on iOS and macOS
+- Feature [#91](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/91) - Add `WaveStyle.maxDuration` to bound recording waveform width proportionally
 
 ## 2.0.2
 
