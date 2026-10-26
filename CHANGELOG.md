@@ -19,6 +19,7 @@
 - Fixed [#429](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/429) ([#501](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/501)) - Enable constant bitrate seeking so raw ADTS AAC files are seekable on Android. Seeks in VBR files without a seek table are approximate
 - Feature [#54](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/54) ([#502](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/502)) - Support waveform extraction from remote URLs on iOS and macOS
 - Feature [#91](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/91) ([#503](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/503)) - Add `WaveStyle.maxDuration` to bound recording waveform width proportionally
+- Feature [#520](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/520) - Add `audio-waveforms-expert` agent skill in `skills/` for AI coding assistants. Install it in your app with [`dart run skills@ get`](https://dart.dev/tools/pub/package-skills)
 
 ## 2.0.2
 
