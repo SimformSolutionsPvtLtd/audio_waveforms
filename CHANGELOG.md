@@ -22,6 +22,7 @@
 - Feature [#520](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/520) - Add `audio-waveforms-expert` agent skill in `skills/` for AI coding assistants. Install it in your app with [`dart run skills@ get`](https://dart.dev/tools/pub/package-skills)
 - Fixed [#527](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/527) - iOS `onAudioChunks` and live waveform not receiving data when recording again after stopping a paused recording
 - Fixed [#490](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/490) - `pauseAllPlayers()` resets the waveform of completed players
+- Fixed [#506](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/506) - Unable to play a paused recording on Android and iOS, and Android `stop()` never completing after pausing and resuming a recording
 
 ## 2.0.2
 
