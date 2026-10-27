@@ -54,6 +54,12 @@ class AudioRecorder : PluginRegistry.RequestPermissionsResultListener {
     private var wavEncoder: WavEncoder? = null
     private var successCallback: RequestPermissionsSuccessCallback? = null
     private var totalSamples = 0L
+
+    /**
+     * Set while pause is still finishing the file. Callbacks added here run on
+     * the main thread once it's done, so stop() doesn't return a partial file.
+     */
+    private var pendingPauseCallbacks: MutableList<() -> Unit>? = null
     private val channelCount: Int
         get() = when (channelConfig) {
             AudioFormat.CHANNEL_IN_MONO -> 1
@@ -275,8 +281,6 @@ class AudioRecorder : PluginRegistry.RequestPermissionsResultListener {
             recordingThread?.join()
         }
         totalSamples = 0L
-        audioRecord?.startRecording()
-        recorderState = RecorderState.Recording
         if (encoder?.encodeForWav == true) {
             wavEncoder = WavEncoder(
                 wavFile = File(recorderSettings!!.path!!),
@@ -284,52 +288,60 @@ class AudioRecorder : PluginRegistry.RequestPermissionsResultListener {
             )
             wavEncoder?.start(result)
         } else {
-            commonEncoder.initCodec(recorderSettings = recorderSettings!!, result = result)
+            // initCodec already replied with the error if it failed.
+            val isInitialised =
+                commonEncoder.initCodec(recorderSettings = recorderSettings!!, result = result)
+            if (!isInitialised) return
         }
+        audioRecord?.startRecording()
+        recorderState = RecorderState.Recording
+        startRecordingThread()
+        result.success(true)
+    }
+
+    private fun startRecordingThread() {
         val buffer = ByteArray(bufferSize!!)
         recordingThread = Thread {
-            while (recorderState == RecorderState.Recording || recorderState == RecorderState.Paused) {
-                if (recorderState == RecorderState.Recording) {
-                    val read = audioRecord?.read(buffer, 0, buffer.size) ?: 0
+            while (recorderState == RecorderState.Recording) {
+                val read = audioRecord?.read(buffer, 0, buffer.size) ?: 0
 
-                    if (read < 0) {
-                        // Negative return is an AudioRecord error (e.g. ERROR_INVALID_OPERATION,
-                        // ERROR_DEAD_OBJECT). Reading again would keep failing, so end the loop.
-                        // Hitting this during stop() is expected and harmless. Mid-recording
-                        // (e.g. ERROR_DEAD_OBJECT) the session ends silently: the Dart side is not
-                        // notified and the encoder keeps waiting for stop(), which still finalizes
-                        // whatever was captured so far.
-                        Log.e(LOG_TAG, "AudioRecord.read() error: $read")
-                        recorderState = RecorderState.Stopped
-                        break
-                    }
+                if (read < 0) {
+                    // Negative return is an AudioRecord error (e.g. ERROR_INVALID_OPERATION,
+                    // ERROR_DEAD_OBJECT). Reading again would keep failing, so end the loop.
+                    // Hitting this during stop() is expected and harmless. Mid-recording
+                    // (e.g. ERROR_DEAD_OBJECT) the session ends silently: the Dart side is not
+                    // notified and the encoder keeps waiting for stop(), which still finalizes
+                    // whatever was captured so far.
+                    Log.e(LOG_TAG, "AudioRecord.read() error: $read")
+                    recorderState = RecorderState.Stopped
+                    break
+                }
 
-                    if (read > 0) {
-                        val audioData = buffer.copyOf(read)
-                        if (encoder?.encodeForWav == true) {
-                            wavEncoder?.writePcmData(audioData)
-                        } else {
-                            commonEncoder.queueInputBuffer(audioData)
-                        }
-                        val rms = calculateRms(audioData, read)
-                        totalSamples += read / (channelCount * bytesPerSample)
-                        val durationSec =
-                            totalSamples.toDouble() / (recorderSettings?.sampleRate
-                                ?: Constants.DEFAULT_SAMPLE_RATE)
-                        val milliSeconds = (durationSec * 1000).toLong()
-                        sendBytesToFlutter(audioData, rms, milliSeconds)
+                if (read > 0) {
+                    val audioData = buffer.copyOf(read)
+                    if (encoder?.encodeForWav == true) {
+                        wavEncoder?.writePcmData(audioData)
+                    } else {
+                        commonEncoder.queueInputBuffer(audioData)
                     }
+                    val rms = calculateRms(audioData, read)
+                    totalSamples += read / (channelCount * bytesPerSample)
+                    val durationSec =
+                        totalSamples.toDouble() / (recorderSettings?.sampleRate
+                            ?: Constants.DEFAULT_SAMPLE_RATE)
+                    val milliSeconds = (durationSec * 1000).toLong()
+                    sendBytesToFlutter(audioData, rms, milliSeconds)
                 }
             }
         }
         recordingThread?.start()
-        result.success(true)
     }
 
     fun stop(result: Result) {
         try {
             // Stop the read loop first, then unblock and join the recording thread so it
             // can never call audioRecord.read() after the AudioRecord is released below.
+            val wasPaused = recorderState == RecorderState.Paused
             recorderState = RecorderState.Stopped
             audioRecord?.stop()
             recordingThread?.join(RECORDING_THREAD_JOIN_TIMEOUT_MS)
@@ -341,9 +353,31 @@ class AudioRecorder : PluginRegistry.RequestPermissionsResultListener {
             if (encoder?.encodeForWav == true) {
                 wavEncoder?.stop(result)
                 sendRecordingResult(result)
-            } else {
-                commonEncoder.setOnEncodingCompleted {
+            } else if (wasPaused) {
+                // The encoder already finished the file when recording was paused,
+                // but it may still be appending the resumed audio.
+                val sendPausedResult = {
                     if (commonEncoder.stoppedWithoutOutput) {
+                        result.error(
+                            LOG_TAG,
+                            "No audio was encoded",
+                            "The recording was stopped before the encoder produced any output. The empty file was deleted."
+                        )
+                    } else {
+                        sendRecordingResult(result)
+                    }
+                }
+                val pending = pendingPauseCallbacks
+                if (pending != null) {
+                    pending.add { sendPausedResult() }
+                } else {
+                    sendPausedResult()
+                }
+            } else {
+                commonEncoder.setOnEncodingCompleted { error ->
+                    if (error != null) {
+                        result.error(LOG_TAG, error.message, "Failed to save resumed recording")
+                    } else if (commonEncoder.stoppedWithoutOutput) {
                         result.error(
                             LOG_TAG,
                             "No audio was encoded",
@@ -400,12 +434,49 @@ class AudioRecorder : PluginRegistry.RequestPermissionsResultListener {
     }
 
     fun pause(result: Result) {
-        recorderState = RecorderState.Paused
-        result.success(false)
+        try {
+            recorderState = RecorderState.Paused
+            audioRecord?.stop()
+            recordingThread?.join(RECORDING_THREAD_JOIN_TIMEOUT_MS)
+            // Finish the file so the audio recorded so far can be played while paused.
+            if (encoder?.encodeForWav == true) {
+                wavEncoder?.updateWavHeader()
+                result.success(false)
+            } else {
+                val pending = mutableListOf<() -> Unit>()
+                pendingPauseCallbacks = pending
+                commonEncoder.setOnEncodingCompleted { error ->
+                    Handler(Looper.getMainLooper()).post {
+                        if (error != null) {
+                            result.error(LOG_TAG, error.message, "Failed to save resumed recording")
+                        } else {
+                            result.success(false)
+                        }
+                        pendingPauseCallbacks = null
+                        pending.forEach { it() }
+                    }
+                }
+                commonEncoder.signalToStop()
+            }
+        } catch (e: Exception) {
+            pendingPauseCallbacks?.let { pending ->
+                pendingPauseCallbacks = null
+                pending.forEach { it() }
+            }
+            result.error(LOG_TAG, e.message, "An error occurred while pausing the recorder")
+        }
     }
 
     fun resume(result: Result) {
+        // The encoder was finished on pause, so start a new one which appends to the file.
+        if (encoder?.encodeForWav != true &&
+            !commonEncoder.initCodec(recorderSettings!!, result, isResuming = true)
+        ) {
+            return
+        }
+        audioRecord?.startRecording()
         recorderState = RecorderState.Recording
+        startRecordingThread()
         result.success(true)
     }
 
