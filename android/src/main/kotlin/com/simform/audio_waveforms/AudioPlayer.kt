@@ -45,6 +45,13 @@ class AudioPlayer(
     private var retryRunnable: Runnable? = null
     // Pending retry-budget reset; cancelled on any interruption and in stop().
     private var retryResetRunnable: Runnable? = null
+    // Not ExoPlayer's isPlaying: a player which is still buffering after
+    // start() counts too, while a stopped or finished one doesn't.
+    val isPlayRequested: Boolean
+        get() = player?.let {
+            it.playWhenReady &&
+                (it.playbackState == Player.STATE_READY || it.playbackState == Player.STATE_BUFFERING)
+        } == true
 
     fun preparePlayer(
             result: MethodChannel.Result,
