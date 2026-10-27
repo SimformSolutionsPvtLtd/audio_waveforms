@@ -20,6 +20,7 @@
 - Feature [#54](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/54) ([#502](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/502)) - Support waveform extraction from remote URLs on iOS and macOS
 - Feature [#91](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/91) ([#503](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/503)) - Add `WaveStyle.maxDuration` to bound recording waveform width proportionally
 - Feature [#520](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/520) - Add `audio-waveforms-expert` agent skill in `skills/` for AI coding assistants. Install it in your app with [`dart run skills@ get`](https://dart.dev/tools/pub/package-skills)
+- Fixed [#527](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/527) - iOS `onAudioChunks` and live waveform not receiving data when recording again after stopping a paused recording
 
 ## 2.0.2
 
