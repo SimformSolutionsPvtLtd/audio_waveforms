@@ -24,6 +24,7 @@
 - Fixed [#490](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/490) - `pauseAllPlayers()` resets the waveform of completed players
 - Fixed [#506](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/506) - Unable to play a paused recording on Android and iOS, and Android `stop()` never completing after pausing and resuming a recording
 - Fixed [#512](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/512) ([#513](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/513)) - Extracted waveforms on Android now match the audio: 8-bit, 16-bit and float PCM samples were decoded incorrectly. Android waveforms will look ~1.4x taller; if you raised `scaleFactor` to compensate, you may need to lower it - thanks [@victorrss](https://github.com/victorrss)
+- Fixed [#519](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/519) - seekTo lands on the nearest second instead of the exact millisecond on iOS and macOS
 
 ## 2.0.2
 
