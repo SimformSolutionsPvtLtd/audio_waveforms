@@ -13,7 +13,7 @@
 - Fixed [#488](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/488) - Auto-retry playback on transient network loss and run extraction setup off the main thread to prevent crashes and ANR on Android. Decode now runs on a dedicated `HandlerThread` so network reads during decoding no longer block the UI, and a waveform that ends well short of the expected points now completes with an error instead of a truncated success
 - Feature [#442](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/442), [#381](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/381) - Add configurable Android audio source and opt-in noise suppression, echo cancellation and automatic gain control to reduce echo and background noise
 - Fixed [#487](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/487) ([#496](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/496)) - iOS crash `nullptr == Tap()` when starting bytes streaming with a stale/leaked input tap, reset the paused flag between recordings and report a failed engine start exactly once while stopping the file recorder
-- Fixed [#482](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/482) - Prevent Android crash on stop by checking muxer state before stopping
+- Fixed [#482](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/482) ([#497](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/497)) - Fix AudioRecord read errors (-38) after stop on Android, avoid a hang/leak when stopping before the encoder produced output (the empty file is deleted and `stop()` returns an error), and always queue end-of-stream on stop so `stop()` can't hang
 
 ## 2.0.2
 
