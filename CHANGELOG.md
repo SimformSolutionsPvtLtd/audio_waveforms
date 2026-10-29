@@ -14,8 +14,7 @@
 - Feature [#442](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/442), [#381](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/381) - Add configurable Android audio source and opt-in noise suppression, echo cancellation and automatic gain control to reduce echo and background noise
 - Fixed [#487](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/487) ([#496](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/496)) - iOS crash `nullptr == Tap()` when starting bytes streaming with a stale/leaked input tap, reset the paused flag between recordings and report a failed engine start exactly once while stopping the file recorder
 - Fixed [#482](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/482) ([#497](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/497)) - Fix AudioRecord read errors (-38) after stop on Android, avoid a hang/leak when stopping before the encoder produced output (the empty file is deleted and `stop()` returns an error), and always queue end-of-stream on stop so `stop()` can't hang
-- Fixed [#432](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/432) - iOS kAudioFileInvalidFileError: finalise recording before returning path, handle re-entrant `stop()`, and parse `file://` player paths
-- Fixed player paths  `file://` parsing on macOS
+- Fixed [#432](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/432) ([#498](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/498)) - iOS kAudioFileInvalidFileError: finalize recording before returning path, handle re-entrant `stop()`, keep local file names with spaces/`#`/`?`/`%` working by only converting `file://` paths in `PlayerController`, and parse `file://` paths on macOS
 
 ## 2.0.2
 
