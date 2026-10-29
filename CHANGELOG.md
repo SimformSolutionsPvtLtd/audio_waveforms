@@ -10,7 +10,7 @@
 - Fixed [#491](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/491), [#476](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/476) - Update totalSamples calculation to account for bytes per sample
 - Fixed [#477](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/477) - Serialize extractor teardown with a lock and clear codec references to prevent stopping an already-released codec on Android
 - Partially fixed [#478](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/478) - Guard decode callbacks against released resources to prevent crash while extracting waveform from ID3v2.4 files on Android
-- Fixed [#488](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/488) - Auto-retry playback on transient network loss and run extraction setup off the main thread to prevent crashes and ANR on Android
+- Fixed [#488](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/488) - Auto-retry playback on transient network loss and run extraction setup off the main thread to prevent crashes and ANR on Android. Decode now runs on a dedicated `HandlerThread` so network reads during decoding no longer block the UI, and a waveform that ends well short of the expected points now completes with an error instead of a truncated success
 
 ## 2.0.2
 
