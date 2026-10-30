@@ -33,7 +33,7 @@ class WaveStyle {
     this.scaleFactor = 20.0,
     this.waveformRenderMode = WaveformRenderMode.ltr,
     this.maxDuration,
-    this.clipRRect,
+    this.borderRadius,
   }) : assert(
          maxDuration != null || waveThickness < spacing,
          "waveThickness can't be greater than spacing",
@@ -105,9 +105,6 @@ class WaveStyle {
   /// Value > 0 will be padded right and value < 0 will be padded left.
   final double durationTextPadding;
 
-  /// Applies this clipRRect to waveforms.
-  final RRect? clipRRect;
-
   /// Applies this gradient to waveforms.
   ///
   /// **Use as below**
@@ -164,4 +161,18 @@ class WaveStyle {
   ///
   /// Defaults to `null`, which keeps the default scrolling behavior.
   final Duration? maxDuration;
+  /// Clips the waves to a rounded rectangle covering the waveform box, so
+  /// waves are cut off at the rounded corners instead of the sharp edges.
+  ///
+  /// It is resolved against the size of the waveform box on every paint, so
+  /// it stays correct when the layout or orientation changes. Only the waves
+  /// are clipped; duration labels, duration lines and the middle line are
+  /// drawn unclipped. Defaults to null, which applies no clipping.
+  ///
+  /// **Use as below**
+  ///
+  /// ```dart
+  ///      borderRadius: BorderRadius.circular(18),
+  /// ```
+  final BorderRadius? borderRadius;
 }
