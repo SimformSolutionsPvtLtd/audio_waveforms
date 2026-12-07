@@ -66,7 +66,7 @@ enum IosEncoder {
   kAudioFormatAMR_WB,
   kAudioFormatLinearPCM,
   kAudioFormatAppleLossless,
-  kAudioFormatMPEG4AAC_HE_V2
+  kAudioFormatMPEG4AAC_HE_V2,
 }
 
 /// States of audio player
@@ -81,7 +81,7 @@ enum PlayerState {
   paused,
 
   /// when player is stopped. Default state of any player ([uninitialised]).
-  stopped
+  stopped,
 }
 
 /// There are two type duration which we can get while playing an audio.
@@ -93,15 +93,16 @@ enum DurationType {
   current,
 
   /// Default
-  max
+  max,
 }
 
 /// This extension filter playerKey from the stream and provides
 /// only necessary generic type.
 extension FilterForPlayer<T> on Stream<PlayerIdentifier<T>> {
   Stream<T> filter(String playerKey) {
-    return where((identifier) => identifier.playerKey == playerKey)
-        .map((identifier) => identifier.type);
+    return where(
+      (identifier) => identifier.playerKey == playerKey,
+    ).map((identifier) => identifier.type);
   }
 }
 
@@ -133,7 +134,7 @@ enum WaveformType {
   /// pushed back and a middle line shows current progress.
   ///
   /// This waveform only allows seek with drag.
-  long
+  long,
 }
 
 extension WaveformTypeExtension on WaveformType {

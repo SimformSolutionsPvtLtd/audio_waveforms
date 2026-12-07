@@ -1,40 +1,41 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../audio_waveforms.dart';
+import 'waveform_colors.dart';
 
 class WaveStyle {
   /// A model class to provide style to the waveforms.
   const WaveStyle({
-    this.waveColor = Colors.blueGrey,
+    this.waveColor = WaveformColors.blueGrey,
     this.showMiddleLine = true,
     this.spacing = 8.0,
     this.showTop = true,
     this.showBottom = true,
     this.bottomPadding,
     this.waveCap = StrokeCap.round,
-    this.middleLineColor = Colors.redAccent,
+    this.middleLineColor = WaveformColors.redAccent,
     this.middleLineThickness = 3.0,
     this.waveThickness = 3.0,
     this.showDurationLabel = false,
     this.extendWaveform = false,
-    this.backgroundColor = Colors.black,
+    this.backgroundColor = WaveformColors.black,
     this.showHourInDuration = false,
     this.durationLinesHeight = 16.0,
     this.durationStyle = const TextStyle(
-      color: Colors.red,
+      color: WaveformColors.red,
       fontSize: 16.0,
     ),
     this.extraClipperHeight,
     this.labelSpacing = 16.0,
     this.durationTextPadding = 20.0,
-    this.durationLinesColor = Colors.blueAccent,
+    this.durationLinesColor = WaveformColors.blueAccent,
     this.gradient,
     this.scaleFactor = 20.0,
     this.waveformRenderMode = WaveformRenderMode.ltr,
   }) : assert(
-          waveThickness < spacing,
-          "waveThickness can't be greater than spacing",
-        );
+         waveThickness < spacing,
+         "waveThickness can't be greater than spacing",
+       );
 
   /// Color of the [Wave].
   final Color waveColor;

@@ -5,6 +5,8 @@
   - Minimum Flutter is now 3.41.0 and minimum Dart is 3.11.0.
   - Minimum iOS deployment target is now 13.0 and minimum macOS is 10.15.
   - Native class `SwiftAudioWaveformsPlugin` renamed to `AudioWaveformsPlugin`; the Objective-C shim was removed.
+- Chore [#529](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/529) - Drop the `package:flutter/material.dart` dependency
+  - Default style colors are now plain `Color` (same values); compare with `toARGB32()`, not `== Colors.x`.
 
 ## 2.0.2
 
