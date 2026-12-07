@@ -75,8 +75,9 @@ class _AudioWaveformsState extends State<AudioWaveforms> {
       // labels use the same mapping instead of the scrolling coordinates.
       final isBounded = maxMicros > 0 && !_isRtl;
       final boundedDx =
-          _size.width * (currentSeconds * Duration.microsecondsPerSecond) /
-              maxMicros;
+          _size.width *
+          (currentSeconds * Duration.microsecondsPerSecond) /
+          maxMicros;
       // Labels past the full width are off the canvas, so they're skipped.
       if (isBounded && boundedDx > _size.width) return;
       if (currentSeconds > 0 && _labels.length < currentSeconds) {

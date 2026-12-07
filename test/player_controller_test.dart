@@ -12,13 +12,13 @@ void main() {
   setUp(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
-      switch (call.method) {
-        case Constants.getDuration:
-          return 1000;
-        default:
-          return true;
-      }
-    });
+          switch (call.method) {
+            case Constants.getDuration:
+              return 1000;
+            default:
+              return true;
+          }
+        });
     PlatformStreams.instance.playerControllerFactory.clear();
   });
 

@@ -374,7 +374,8 @@ Future<String> downloadAudioToTempFile(String url, {HttpClient? client}) async {
     }
     final name = uri.pathSegments.isNotEmpty ? uri.pathSegments.last : '';
     final extension = name.contains('.') ? '.${name.split('.').last}' : '';
-    final tempPath = '${Directory.systemTemp.path}/audio_waveforms_'
+    final tempPath =
+        '${Directory.systemTemp.path}/audio_waveforms_'
         '${DateTime.now().microsecondsSinceEpoch}$extension';
     final file = File(tempPath);
     try {
