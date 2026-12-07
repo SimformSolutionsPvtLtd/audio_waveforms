@@ -1946,6 +1946,14 @@ Android-only audio input source. Values: `defaultSource`, `mic` (default), `camc
 
 This document provides guidance for migrating between different versions of the Audio Waveforms package.
 
+## Migration guide for version 3.0.0
+
+Version 3.0.0 adds Swift Package Manager support and raises the minimum platform versions.
+
+- Upgrade to Flutter 3.41.0 or newer (Dart 3.11.0).
+- Raise your iOS deployment target to 13.0 (`platform :ios, '13.0'` in `ios/Podfile`) and macOS to 10.15 (`platform :osx, '10.15'` in `macos/Podfile`).
+- The iOS/macOS plugin class is now called `AudioWaveformsPlugin` (it used to be `SwiftAudioWaveformsPlugin`). Most apps don't need to change anything. Only update it if you wrote your own Swift or Objective-C code that uses the old name.
+
 ## Migration guide for version 2.0.0
 
 Version 2.0.0 introduces several breaking changes to improve API consistency and functionality.
