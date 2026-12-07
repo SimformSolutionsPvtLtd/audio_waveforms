@@ -143,10 +143,10 @@ class WaveformExtractionController {
         effectivePath,
         (extractionPath) =>
             AudioWaveformsInterface.instance.extractWaveformData(
-          key: _extractorKey,
-          path: extractionPath,
-          noOfSamples: actualNoOfSamples,
-        ),
+              key: _extractorKey,
+              path: extractionPath,
+              noOfSamples: actualNoOfSamples,
+            ),
       );
     } finally {
       if (tempFile != null && tempFile.existsSync()) {

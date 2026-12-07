@@ -161,6 +161,7 @@ class WaveStyle {
   ///
   /// Defaults to `null`, which keeps the default scrolling behavior.
   final Duration? maxDuration;
+
   /// Clips the waves to a rounded rectangle covering the waveform box, so
   /// waves are cut off at the rounded corners instead of the sharp edges.
   ///

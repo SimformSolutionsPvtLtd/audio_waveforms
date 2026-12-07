@@ -145,8 +145,8 @@ class RecorderWavePainter extends CustomPainter {
         // never scrolls, so pushBack is skipped.
         if (!_isBounded &&
             ((spacing * i) + dragOffset.dx + spacing >
-                    size.width / (extendWaveform ? 1 : 2) +
-                        totalCurrentBackDistance.dx) &&
+                size.width / (extendWaveform ? 1 : 2) +
+                    totalCurrentBackDistance.dx) &&
             callPushback) {
           pushBack();
         }
