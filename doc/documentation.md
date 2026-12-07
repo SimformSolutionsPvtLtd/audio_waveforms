@@ -124,6 +124,8 @@ dependencies:
   audio_waveforms: <latest-version>
 ```
 
+Requires Flutter 3.41.0 or newer (Dart 3.11.0). On iOS and macOS, both Swift Package Manager and CocoaPods are supported.
+
 ## 2. Install packages
 
 Run the following command to install the package:
@@ -171,6 +173,8 @@ This plugin requires iOS 13.0 or higher. Add this line to your `Podfile`:
 platform :ios, '13.0'
 ```
 
+If your app uses Swift Package Manager without CocoaPods, set **Minimum Deployments** to 13.0 on the Runner target's **General** tab in Xcode instead.
+
 ### macOS Setup
 
 #### Add microphone usage description
@@ -184,11 +188,13 @@ Add description to your microphone usage in `macos/Runner/Info.plist`:
 
 #### Set minimum macOS version
 
-This plugin requires macOS 10.14 or higher. Add this line to your `macos/Podfile`:
+This plugin requires macOS 10.15 or higher. Add this line to your `macos/Podfile`:
 
 ```ruby
-platform :osx, '10.14'
+platform :osx, '10.15'
 ```
+
+If your app uses Swift Package Manager without CocoaPods, set **Minimum Deployments** to 10.15 on the Runner target's **General** tab in Xcode instead.
 
 ## 4. Import the package
 

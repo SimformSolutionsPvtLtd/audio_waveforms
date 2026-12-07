@@ -66,9 +66,9 @@ class _HomeState extends State<Home> {
   }
 
   void _pickFile() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles();
-    if (result != null && result.files.isNotEmpty) {
-      paths.add(result.files.first.path!);
+    final path = (await FilePicker.pickFile())?.path;
+    if (path != null) {
+      paths.add(path);
       setState(() {});
     } else {
       debugPrint("File not picked");
