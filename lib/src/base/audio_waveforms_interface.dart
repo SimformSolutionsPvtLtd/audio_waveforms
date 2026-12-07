@@ -5,8 +5,9 @@ class AudioWaveformsInterface {
 
   static AudioWaveformsInterface instance = AudioWaveformsInterface._();
 
-  static const MethodChannel _methodChannel =
-      MethodChannel(Constants.methodChannelName);
+  static const MethodChannel _methodChannel = MethodChannel(
+    Constants.methodChannelName,
+  );
 
   ///platform call to start recording
   Future<bool> record({
@@ -41,23 +42,26 @@ class AudioWaveformsInterface {
 
   ///platform call to pause recording
   Future<bool?> pause() async {
-    final isRecording =
-        await _methodChannel.invokeMethod(Constants.pauseRecording);
+    final isRecording = await _methodChannel.invokeMethod(
+      Constants.pauseRecording,
+    );
     return isRecording;
   }
 
   ///platform call to stop recording
   Future<Map<String, dynamic>> stop() async {
-    Map<Object?, Object?> audioInfo =
-        await _methodChannel.invokeMethod(Constants.stopRecording);
+    Map<Object?, Object?> audioInfo = await _methodChannel.invokeMethod(
+      Constants.stopRecording,
+    );
     return audioInfo.cast<String, dynamic>();
   }
 
   ///platform call to resume recording.
   ///This method is only required for Android platform
   Future<bool> resume() async {
-    final isRecording =
-        await _methodChannel.invokeMethod(Constants.resumeRecording);
+    final isRecording = await _methodChannel.invokeMethod(
+      Constants.resumeRecording,
+    );
     return isRecording ?? false;
   }
 
@@ -69,8 +73,9 @@ class AudioWaveformsInterface {
 
   ///platform call to check microphone permission
   Future<bool> checkPermission() async {
-    var hasPermission =
-        await _methodChannel.invokeMethod(Constants.checkPermission);
+    var hasPermission = await _methodChannel.invokeMethod(
+      Constants.checkPermission,
+    );
     return hasPermission ?? false;
   }
 
@@ -153,13 +158,10 @@ class AudioWaveformsInterface {
 
   ///platform call to seek audio at provided position
   Future<bool> seekTo(String key, int progress) async {
-    var result = await _methodChannel.invokeMethod(
-      Constants.seekTo,
-      {
-        Constants.progress: progress,
-        Constants.playerKey: key,
-      },
-    );
+    var result = await _methodChannel.invokeMethod(Constants.seekTo, {
+      Constants.progress: progress,
+      Constants.playerKey: key,
+    });
     return result ?? false;
   }
 
@@ -176,12 +178,12 @@ class AudioWaveformsInterface {
     required String path,
     required int noOfSamples,
   }) async {
-    final result =
-        await _methodChannel.invokeMethod(Constants.extractWaveformData, {
-      Constants.playerKey: key,
-      Constants.path: path,
-      Constants.noOfSamples: noOfSamples,
-    });
+    final result = await _methodChannel
+        .invokeMethod(Constants.extractWaveformData, {
+          Constants.playerKey: key,
+          Constants.path: path,
+          Constants.noOfSamples: noOfSamples,
+        });
     return List<double>.from(result ?? []);
   }
 
@@ -216,10 +218,13 @@ class AudioWaveformsInterface {
           break;
         case Constants.onDidFinishPlayingAudio:
           final key = call.arguments[Constants.playerKey];
-          final playerState =
-              getPlayerState(call.arguments[Constants.finishType]);
-          final stateIdentifier =
-              PlayerIdentifier<PlayerState>(key, playerState);
+          final playerState = getPlayerState(
+            call.arguments[Constants.finishType],
+          );
+          final stateIdentifier = PlayerIdentifier<PlayerState>(
+            key,
+            playerState,
+          );
           final completionIdentifier = PlayerIdentifier<void>(key, null);
           instance
             ..addCompletionEvent(completionIdentifier)
@@ -229,8 +234,9 @@ class AudioWaveformsInterface {
         case Constants.onCurrentExtractedWaveformData:
           var key = call.arguments[Constants.playerKey];
           var progress = call.arguments[Constants.progress];
-          var waveformData =
-              List<double>.from(call.arguments[Constants.waveformData]);
+          var waveformData = List<double>.from(
+            call.arguments[Constants.waveformData],
+          );
           instance.addExtractedWaveformDataEvent(
             PlayerIdentifier<List<double>>(key, waveformData),
           );

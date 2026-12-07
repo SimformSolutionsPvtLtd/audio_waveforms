@@ -35,24 +35,22 @@ class RecorderSettings {
   Map<String, dynamic> iosToJson({
     String? path,
     bool overrideAudioSession = true,
-  }) =>
-      {
-        Constants.path: path,
-        Constants.encoder: iosEncoderSettings.iosEncoder.index,
-        Constants.sampleRate: sampleRate,
-        Constants.bitRate: bitRate,
-        Constants.overrideAudioSession: overrideAudioSession,
-        Constants.linearPCMBitDepth: iosEncoderSettings.linearPCMBitDepth,
-        Constants.linearPCMIsBigEndian: iosEncoderSettings.linearPCMIsBigEndian,
-        Constants.linearPCMIsFloat: iosEncoderSettings.linearPCMIsFloat,
-      };
+  }) => {
+    Constants.path: path,
+    Constants.encoder: iosEncoderSettings.iosEncoder.index,
+    Constants.sampleRate: sampleRate,
+    Constants.bitRate: bitRate,
+    Constants.overrideAudioSession: overrideAudioSession,
+    Constants.linearPCMBitDepth: iosEncoderSettings.linearPCMBitDepth,
+    Constants.linearPCMIsBigEndian: iosEncoderSettings.linearPCMIsBigEndian,
+    Constants.linearPCMIsFloat: iosEncoderSettings.linearPCMIsFloat,
+  };
 
   /// Converts the RecorderSettings instance to a JSON map for Android.
   Map<String, dynamic> androidToJson({String? path}) => {
-        Constants.path: path,
-        Constants.encoder:
-            androidEncoderSettings.androidEncoder.toNativeFormat(),
-        Constants.sampleRate: sampleRate,
-        Constants.bitRate: bitRate,
-      };
+    Constants.path: path,
+    Constants.encoder: androidEncoderSettings.androidEncoder.toNativeFormat(),
+    Constants.sampleRate: sampleRate,
+    Constants.bitRate: bitRate,
+  };
 }

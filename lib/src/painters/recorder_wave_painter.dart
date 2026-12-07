@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '/src/base/label.dart';
 
@@ -48,16 +48,16 @@ class RecorderWavePainter extends CustomPainter {
     required this.currentlyRecordedDuration,
     required this.labels,
     required this.isRtl,
-  })  : _wavePaint = Paint()
-          ..color = waveColor
-          ..strokeWidth = waveThickness
-          ..strokeCap = waveCap,
-        _linePaint = Paint()
-          ..color = middleLineColor
-          ..strokeWidth = middleLineThickness,
-        _durationLinePaint = Paint()
-          ..strokeWidth = 3
-          ..color = durationLinesColor;
+  }) : _wavePaint = Paint()
+         ..color = waveColor
+         ..strokeWidth = waveThickness
+         ..strokeCap = waveCap,
+       _linePaint = Paint()
+         ..color = middleLineColor
+         ..strokeWidth = middleLineThickness,
+       _durationLinePaint = Paint()
+         ..strokeWidth = 3
+         ..color = durationLinesColor;
 
   final List<double> waveData;
   final Color waveColor;
@@ -181,10 +181,7 @@ class RecorderWavePainter extends CustomPainter {
           _durationLinePaint,
         );
 
-        final textSpan = TextSpan(
-          text: content,
-          style: durationStyle,
-        );
+        final textSpan = TextSpan(text: content, style: durationStyle);
         final textPainter = TextPainter(
           text: textSpan,
           textDirection: TextDirection.ltr,
@@ -207,7 +204,8 @@ class RecorderWavePainter extends CustomPainter {
   /// Draw wave for LTR direction
   void _drawLtrWave(Canvas canvas, Size size, int i) {
     final height = size.height;
-    final dx = -totalCurrentBackDistance.dx +
+    final dx =
+        -totalCurrentBackDistance.dx +
         dragOffset.dx +
         (spacing * i) -
         initialPosition;
@@ -224,11 +222,7 @@ class RecorderWavePainter extends CustomPainter {
     // and [dx > 0] will ensure only fully visible waves are drawn,
     // if any wave is half visible this will cut out that wave too.
     if (dx > 0 && dx < size.width) {
-      canvas.drawLine(
-        Offset(dx, upperDy),
-        Offset(dx, lowerDy),
-        _wavePaint,
-      );
+      canvas.drawLine(Offset(dx, upperDy), Offset(dx, lowerDy), _wavePaint);
     }
   }
 
@@ -252,11 +246,7 @@ class RecorderWavePainter extends CustomPainter {
     // and [dx < size.width] will ensure only fully visible waves are drawn,
     // if any wave is half visible this will cut out that wave too.
     if (dx < size.width && dx > 0) {
-      canvas.drawLine(
-        Offset(dx, upperDy),
-        Offset(dx, lowerDy),
-        _wavePaint,
-      );
+      canvas.drawLine(Offset(dx, upperDy), Offset(dx, lowerDy), _wavePaint);
     }
   }
 

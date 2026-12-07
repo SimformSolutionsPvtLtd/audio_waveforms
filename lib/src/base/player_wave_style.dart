@@ -1,27 +1,29 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+
+import 'waveform_colors.dart';
 
 class PlayerWaveStyle {
   const PlayerWaveStyle({
-    this.fixedWaveColor = Colors.white54,
-    this.liveWaveColor = Colors.white,
+    this.fixedWaveColor = WaveformColors.white54,
+    this.liveWaveColor = WaveformColors.white,
     this.showTop = true,
     this.showBottom = true,
     this.showSeekLine = true,
     this.waveCap = StrokeCap.round,
-    this.seekLineColor = Colors.white,
+    this.seekLineColor = WaveformColors.white,
     this.seekLineThickness = 2.0,
     this.waveThickness = 3.0,
-    this.backgroundColor = Colors.black,
+    this.backgroundColor = WaveformColors.black,
     this.fixedWaveGradient,
     this.scaleFactor = 100.0,
     this.liveWaveGradient,
     this.spacing = 5,
     this.scrollScale = 1.0,
-  })  : assert(spacing >= 0),
-        assert(
-          waveThickness < spacing,
-          "waveThickness can't be greater than spacing",
-        );
+  }) : assert(spacing >= 0),
+       assert(
+         waveThickness < spacing,
+         "waveThickness can't be greater than spacing",
+       );
 
   ///Color of the [wave] which is behind the live wave.
   final Color fixedWaveColor;

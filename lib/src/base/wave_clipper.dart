@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 ///This clipper clips left and right side of waveform square so that waves
 ///doesn't get outside of the bounds
@@ -6,10 +6,7 @@ import 'package:flutter/material.dart';
 /// This clipper also allows extra clipping height to label so that they can be
 /// visible.
 class WaveClipper extends CustomClipper<Path> {
-  WaveClipper({
-    required this.extraClipperHeight,
-    this.waveWidth = 0,
-  });
+  WaveClipper({required this.extraClipperHeight, this.waveWidth = 0});
 
   final double extraClipperHeight;
   final double waveWidth;

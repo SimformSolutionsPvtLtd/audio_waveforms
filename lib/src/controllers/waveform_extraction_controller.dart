@@ -33,9 +33,10 @@ class WaveformExtractionController {
 
   /// A stream to get current extracted waveform data. This stream will emit
   /// list of doubles which are waveform data point.
-  Stream<List<double>> get onCurrentExtractedWaveformData =>
-      PlatformStreams.instance.onCurrentExtractedWaveformData
-          .filter(_extractorKey);
+  Stream<List<double>> get onCurrentExtractedWaveformData => PlatformStreams
+      .instance
+      .onCurrentExtractedWaveformData
+      .filter(_extractorKey);
 
   /// A stream to get current progress of waveform extraction.
   Stream<double> get onExtractionProgress =>
@@ -108,7 +109,8 @@ class WaveformExtractionController {
 
   /// Stops current waveform extraction, if any.
   Future<void> stopWaveformExtraction() async {
-    return await AudioWaveformsInterface.instance
-        .stopWaveformExtraction(_extractorKey);
+    return await AudioWaveformsInterface.instance.stopWaveformExtraction(
+      _extractorKey,
+    );
   }
 }

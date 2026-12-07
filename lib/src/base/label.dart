@@ -1,11 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 ///Duration labels for AudioWaveform widget.
 class Label {
-  Label({
-    required this.content,
-    required this.offset,
-  });
+  Label({required this.content, required this.offset});
 
   /// Fixed label content for a single instance.
   final String content;

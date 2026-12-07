@@ -6,9 +6,7 @@ class AndroidEncoderSettings {
   ///
   /// [androidEncoder] - Defines the encoder type for Android (default: AAC).
   /// [androidOutputFormat] - Specifies the output format for Android recordings (default: MPEG4).
-  const AndroidEncoderSettings({
-    this.androidEncoder = AndroidEncoder.aacLc,
-  });
+  const AndroidEncoderSettings({this.androidEncoder = AndroidEncoder.aacLc});
 
   /// Encoder type for Android recordings.
   /// Default is aacLc.

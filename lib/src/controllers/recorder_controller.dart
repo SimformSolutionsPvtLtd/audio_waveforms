@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '/src/base/utils.dart';
 import '../base/constants.dart';
@@ -17,12 +17,13 @@ class RecorderController extends ChangeNotifier {
     if (!_platformStream.isInitialised) {
       _platformStream.init();
     }
-    _amplitudeStreamSubscription =
-        PlatformStreams.instance.onAmplitude.listen(_updateOnNewAmplitude);
-    _currentDurationStreamSubscription =
-        _platformStream.onCurrentDuration.listen((duration) {
-      _elapsedDuration = duration;
-    });
+    _amplitudeStreamSubscription = PlatformStreams.instance.onAmplitude.listen(
+      _updateOnNewAmplitude,
+    );
+    _currentDurationStreamSubscription = _platformStream.onCurrentDuration
+        .listen((duration) {
+          _elapsedDuration = duration;
+        });
   }
 
   final _platformStream = PlatformStreams.instance;
@@ -167,10 +168,7 @@ class RecorderController extends ChangeNotifier {
       await checkPermission();
       if (_hasPermission) {
         if (Platform.isAndroid && _recorderState.isStopped) {
-          await _initRecorder(
-            path: path,
-            recorderSettings: recorderSettings,
-          );
+          await _initRecorder(path: path, recorderSettings: recorderSettings);
         }
         if (_recorderState.isPaused) {
           _isRecording = await AudioWaveformsInterface.instance.resume();
