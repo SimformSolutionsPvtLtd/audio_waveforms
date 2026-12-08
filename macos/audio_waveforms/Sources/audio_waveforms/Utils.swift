@@ -1,3 +1,5 @@
+import Foundation
+
 enum DurationType {
     case Current
     case Max
