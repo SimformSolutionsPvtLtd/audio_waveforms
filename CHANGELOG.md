@@ -1,3 +1,7 @@
+## 3.0.1
+
+- Fixed [#533](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/issues/533) - iOS and macOS builds with Swift Package Manager failing with `Cannot find type 'URL' in scope` in `Utils.swift`
+
 ## 3.0.0
 
 - Feature [#468](https://github.com/SimformSolutionsPvtLtd/audio_waveforms/pull/468) - Add macOS support
