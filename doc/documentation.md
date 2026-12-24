@@ -126,6 +126,8 @@ dependencies:
 
 Requires Flutter 3.41.0 or newer (Dart 3.11.0). On iOS and macOS, both Swift Package Manager and CocoaPods are supported.
 
+The package itself does not depend on Material. The complete examples in this guide use [`material_ui`](https://pub.dev/packages/material_ui) (`flutter pub add material_ui`), whose current releases need Flutter 3.47 or newer. If your app is on an older Flutter or still uses `package:flutter/material.dart`, import that instead; the rest of the code is the same. Do not mix the two: a `material_ui` screen inside a `MaterialApp` from `package:flutter/material.dart` fails with "No MaterialLocalizations found".
+
 ## 2. Install packages
 
 Run the following command to install the package:
@@ -338,8 +340,8 @@ void dispose() {
 Here's a complete basic recording example:
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:audio_waveforms/audio_waveforms.dart';
+import 'package:material_ui/material_ui.dart'; // or package:flutter/material.dart, see Installation
 
 class RecorderScreen extends StatefulWidget {
   const RecorderScreen({Key? key}) : super(key: key);
@@ -598,8 +600,8 @@ void dispose() {
 Here's a complete basic playback example:
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:audio_waveforms/audio_waveforms.dart';
+import 'package:material_ui/material_ui.dart'; // or package:flutter/material.dart, see Installation
 
 class PlayerScreen extends StatefulWidget {
   final String audioPath;
@@ -1571,8 +1573,8 @@ This is useful when:
 Here's a complete example of extracting and displaying waveforms:
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:audio_waveforms/audio_waveforms.dart';
+import 'package:material_ui/material_ui.dart'; // or package:flutter/material.dart, see Installation
 
 class WaveformExtractionScreen extends StatefulWidget {
   final String audioPath;

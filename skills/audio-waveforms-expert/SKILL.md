@@ -29,6 +29,7 @@ Load these only when needed:
 ## Setup
 
 - Add the dependency with `flutter pub add audio_waveforms` and never hard-code a version. Import only `package:audio_waveforms/audio_waveforms.dart`.
+- The package does not depend on Material. The widget examples below import `package:material_ui/material_ui.dart` (`flutter pub add material_ui`, current releases need Flutter 3.47+). If the app is on an older Flutter or still uses `package:flutter/material.dart`, import that instead; the rest of the code is the same. Never mix the two: a `material_ui` widget does not find the `ScaffoldMessenger`, `Theme` or localizations of a `MaterialApp` from `package:flutter/material.dart`.
 - Android: `<uses-permission android:name="android.permission.RECORD_AUDIO" />`, and `minSdkVersion 23` (the recorder needs API 23; below API 26 `seekTo` does nothing and its `Future` never completes).
 - iOS: `NSMicrophoneUsageDescription` in `Info.plist`, `platform :ios, '13.0'` in the Podfile (the minimum in the package docs; the podspec itself declares 8.0).
 - macOS (2.1.0+): `NSMicrophoneUsageDescription`, plus `com.apple.security.device.audio-input` = `true` in **both** `DebugProfile.entitlements` and `Release.entitlements`; `platform :osx, '10.14'`.
@@ -38,7 +39,7 @@ Load these only when needed:
 
 ```dart
 import 'package:audio_waveforms/audio_waveforms.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart'; // or package:flutter/material.dart, see Setup
 
 class RecorderView extends StatefulWidget {
   const RecorderView({super.key, required this.dirPath, required this.onDone});
@@ -145,7 +146,7 @@ Defaults: AAC (`aacLc` / `kAudioFormatMPEG4AAC`), 44100 Hz, 128 kbps. Android ha
 import 'dart:async';
 
 import 'package:audio_waveforms/audio_waveforms.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart'; // or package:flutter/material.dart, see Setup
 
 class VoiceBubble extends StatefulWidget {
   const VoiceBubble({super.key, required this.path, this.cachedWaves});

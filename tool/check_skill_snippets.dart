@@ -7,7 +7,7 @@
 //
 // It builds a throwaway Flutter project in the system temp directory that
 // depends on this package by path, so it needs the `flutter` executable on
-// PATH.
+// PATH, version 3.47 or newer (for `material_ui`).
 import 'dart:io';
 
 const _audioWaveformsImport =
@@ -42,6 +42,7 @@ dependencies:
     sdk: flutter
   audio_waveforms:
     path: ${root.path}
+  material_ui: ^1.4.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
