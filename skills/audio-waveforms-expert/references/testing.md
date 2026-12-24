@@ -4,8 +4,8 @@ Mock the plugin's method channel `simform_audio_waveforms_plugin/methods`. The n
 
 ```dart
 import 'package:audio_waveforms/audio_waveforms.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -42,8 +42,9 @@ void main() {
     await player.preparePlayer(
         path: '/tmp/a.m4a', shouldExtractWaveform: false);
     await tester.pumpWidget(
-      MaterialApp(
-        home: AudioFileWaveforms(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: AudioFileWaveforms(
           size: const Size(200, 50),
           playerController: player,
           waveformData: const [0.2, 0.5, 0.8],
