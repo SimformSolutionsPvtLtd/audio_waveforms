@@ -59,9 +59,23 @@ class CommonEncoder {
     /** Queue for audio data waiting to be encoded */
     private val inputQueue = LinkedList<ByteArray>()
     
-    /** Current available input buffer index (-1 if none available) */
-    @Volatile
-    private var currentInputBufferIndex = -1
+    /**
+     * Input buffers the codec has offered that haven't been filled yet, guarded by [inputQueue].
+     * Every index must be kept: a dropped one never returns to the codec, and once all are lost
+     * encoding stalls and end-of-stream can't be queued.
+     */
+    private val availableInputBuffers = LinkedList<Int>()
+
+    /** Whether end-of-stream has been queued, guarded by [inputQueue] */
+    private var isEndOfStreamQueued = false
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    /** Forces the encoder to stop if the codec never reports end-of-stream */
+    private val forceStop = Runnable {
+        Log.w(Constants.LOG_TAG, "Encoder did not finish in ${STOP_TIMEOUT_MS}ms, forcing stop")
+        stopEncoder()
+    }
 
     /** Flag indicating if the muxer has been started */
     private var isMuxerStarted = false
@@ -71,6 +85,7 @@ class CommonEncoder {
     private var isEncodingComplete = false
     
     /** Flag indicating encoder has been stopped */
+    @Volatile
     private var isEncoderStopped = false
     
     /**
@@ -123,7 +138,8 @@ class CommonEncoder {
         stoppedWithoutOutput = false
         mediaMuxer = null
         inputQueue.clear()
-        currentInputBufferIndex = -1
+        availableInputBuffers.clear()
+        isEndOfStreamQueued = false
         totalBytesEncoded = 0L
         firstOutputTimestamp = -1L
         lastOutputTimestamp = 0L
@@ -186,10 +202,9 @@ class CommonEncoder {
 
         mediaCodec.setCallback(object : MediaCodec.Callback() {
             override fun onInputBufferAvailable(codec: MediaCodec, index: Int) {
-                if (isEncodingComplete && inputQueue.isEmpty()) {
-                    queueEndOfStream(index)
-                } else {
-                    currentInputBufferIndex = index
+                synchronized(inputQueue) {
+                    if (isEncoderStopped) return
+                    availableInputBuffers.add(index)
                     feedEncoder()
                 }
             }
@@ -304,10 +319,8 @@ class CommonEncoder {
      */
     fun queueInputBuffer(buffer: ByteArray) {
         synchronized(inputQueue) {
+            if (isEncoderStopped) return
             inputQueue.add(buffer)
-        }
-
-        if (currentInputBufferIndex >= 0) {
             feedEncoder()
         }
     }
@@ -326,15 +339,11 @@ class CommonEncoder {
         }
         synchronized(inputQueue) {
             isEncodingComplete = true
-            // If the codec already handed us an input buffer and nothing is left to feed, no further
-            // onInputBufferAvailable will arrive, so EOS has to be queued here or the encoder never
-            // finishes and the completion callback never fires. Safe against the recording thread
-            // because it has already been joined by the time this is called.
-            if (inputQueue.isEmpty() && currentInputBufferIndex >= 0) {
-                queueEndOfStream(currentInputBufferIndex)
-                currentInputBufferIndex = -1
-            }
+            // Queues end-of-stream now if a buffer is free, otherwise the next
+            // onInputBufferAvailable does it once the remaining audio is fed.
+            feedEncoder()
         }
+        mainHandler.postDelayed(forceStop, STOP_TIMEOUT_MS)
     }
 
     /**
@@ -360,25 +369,31 @@ class CommonEncoder {
      */
     private fun feedEncoder() {
         synchronized(inputQueue) {
-            if (inputQueue.isEmpty() || currentInputBufferIndex < 0) return
+            if (isEncoderStopped || isEndOfStreamQueued) return
 
-            val data = inputQueue.poll() ?: return
-            val inputBuffer = mediaCodec.getInputBuffer(currentInputBufferIndex) ?: return
-            inputBuffer.clear()
-            inputBuffer.put(data)
+            while (inputQueue.isNotEmpty() && availableInputBuffers.isNotEmpty()) {
+                val index = availableInputBuffers.poll() ?: return
+                val inputBuffer = mediaCodec.getInputBuffer(index) ?: continue
+                val data = inputQueue.poll() ?: return
+                inputBuffer.clear()
+                inputBuffer.put(data)
 
-            // Calculate presentation time based on actual audio data encoded
-            // Formula: presentationTimeUs = (totalBytes * 1,000,000) / (sampleRate * channels * bytesPerSample)
-            // For 16-bit PCM mono: bytesPerSample = 2, channels = 1
-            val bytesPerSample = 2L  // 16-bit = 2 bytes
-            val channels = 1L  // Mono
-            val presentationTimeUs = (totalBytesEncoded * 1_000_000L) / (recorderSettings.sampleRate * channels * bytesPerSample)
-            totalBytesEncoded += data.size
-            
-            mediaCodec.queueInputBuffer(
-                currentInputBufferIndex, 0, data.size, presentationTimeUs, 0
-            )
-            currentInputBufferIndex = -1
+                // Calculate presentation time based on actual audio data encoded
+                // Formula: presentationTimeUs = (totalBytes * 1,000,000) / (sampleRate * channels * bytesPerSample)
+                // For 16-bit PCM mono: bytesPerSample = 2, channels = 1
+                val bytesPerSample = 2L  // 16-bit = 2 bytes
+                val channels = 1L  // Mono
+                val presentationTimeUs = (totalBytesEncoded * 1_000_000L) / (recorderSettings.sampleRate * channels * bytesPerSample)
+                totalBytesEncoded += data.size
+
+                mediaCodec.queueInputBuffer(index, 0, data.size, presentationTimeUs, 0)
+            }
+
+            if (isEncodingComplete && inputQueue.isEmpty()) {
+                val index = availableInputBuffers.poll() ?: return
+                queueEndOfStream(index)
+                isEndOfStreamQueued = true
+            }
         }
     }
 
@@ -459,8 +474,12 @@ class CommonEncoder {
      * This method is designed to be idempotent (can be called multiple times safely).
      */
     private fun stopEncoder() {
-        if (isEncoderStopped) return
-        isEncoderStopped = true
+        // Under the lock so the recording thread can't touch the codec while it is released.
+        synchronized(inputQueue) {
+            if (isEncoderStopped) return
+            isEncoderStopped = true
+        }
+        mainHandler.removeCallbacks(forceStop)
 
         try {
             mediaCodec.stop()
@@ -500,8 +519,10 @@ class CommonEncoder {
         isMuxerStarted = false
         trackIndex = -1
         isEncodingComplete = false
-        inputQueue.clear()
-        currentInputBufferIndex = -1
+        synchronized(inputQueue) {
+            inputQueue.clear()
+            availableInputBuffers.clear()
+        }
         totalBytesEncoded = 0L
         firstOutputTimestamp = -1L
         lastOutputTimestamp = 0L
@@ -634,6 +655,9 @@ class CommonEncoder {
     }
 
     private companion object {
+        /** How long to wait for the codec to report end-of-stream after stop */
+        const val STOP_TIMEOUT_MS = 2000L
+
         /** Sample buffer size used when the track doesn't report its max sample size */
         const val DEFAULT_SAMPLE_BUFFER_SIZE = 64 * 1024
     }
